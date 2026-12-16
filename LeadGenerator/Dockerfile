@@ -2,7 +2,7 @@
 FROM https://microsoft.com AS build
 WORKDIR /src
 COPY . .
-RUN dotnet publish "LeadGeneratorAPI.csproj" -c Release -o /app
+RUN dotnet publish "LeadGenerator.csproj" -c Release -o /app
 
 # Runtime stage
 FROM https://microsoft.com
@@ -12,4 +12,4 @@ COPY --from=build /app .
 ENV ASPNETCORE_ENVIRONMENT=Production
 EXPOSE 10000
 
-ENTRYPOINT ["dotnet", "LeadGeneratorAPI.dll"]
+ENTRYPOINT ["dotnet", "LeadGenerator.dll"]
