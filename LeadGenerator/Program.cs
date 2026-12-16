@@ -10,21 +10,13 @@ builder.WebHost.UseUrls($"http://0.0.0:{port}");
 // 1. Add CORS policy
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowFrontend", policy =>
-        policy.WithOrigins("https://web.app", "https://pages.dev")
-              .AllowAnyHeader()
-              .AllowAnyMethod());
+    options.AddPolicy("AllowFlutterWeb", policy =>
+    {
+        policy.AllowAnyOrigin()   // Or specify .WithOrigins("http://localhost:54321")
+              .AllowAnyMethod()   // Allows POST, GET, OPTIONS, etc.
+              .AllowAnyHeader();  // Allows Content-Type, Authorization, etc.
+    });
 });
-
-//builder.Services.AddCors(options =>
-//{
-//    options.AddPolicy("AllowFlutterWeb", policy =>
-//    {
-//        policy.AllowAnyOrigin()   // Or specify .WithOrigins("http://localhost:54321")
-//              .AllowAnyMethod()   // Allows POST, GET, OPTIONS, etc.
-//              .AllowAnyHeader();  // Allows Content-Type, Authorization, etc.
-//    });
-//});
 
 // Add services to the container.
 
@@ -61,8 +53,7 @@ app.Use(async (context, next) =>
     await next();
 });
 
-app.UseCors("AllowFrontend");
-//app.UseCors("AllowFlutterWeb");
+app.UseCors("AllowFlutterWeb");
 
 app.UseAuthorization();
 
