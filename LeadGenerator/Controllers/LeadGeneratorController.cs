@@ -104,6 +104,97 @@ namespace LeadGenerator.Controllers
         }
 
         [HttpPost]
+        [Route("changePassword")]
+        public IActionResult changePassword([FromBody] ChangePasswordRequest request)
+        {
+            bool chkSuccess = false;
+            string message = "";
+
+            try
+            {
+                string txtSQL = "SELECT store_password " +
+                    "FROM store " +
+                    "WHERE store_alias = @store_alias;";
+                List<ParamDB> parameters = new List<ParamDB>() { new ParamDB() { Name = "@store_alias", Value = request.StoreAlias } };
+                DataSet ds = _connection.ReadData(txtSQL, parameters, ref chkSuccess, ref message);
+                if (!chkSuccess)
+                {
+                    return Error();
+                }
+
+                if (ds.Tables.Count == 0)
+                {
+                    message = Constants.NoTables;
+                    return Error();
+                }
+
+                if (ds.Tables[0].Rows.Count == 0)
+                {
+                    message = Constants.NoRecords;
+                    return Error();
+                }
+
+                string delimiterValidation = "";
+                string _currentPassword = Convert.ToString(ds.Tables[0].Rows[0]["store_password"]) ?? "";
+                if (!_currentPassword.Equals(request.CurrentPassword))
+                {
+                    message = $"{message}{delimiterValidation}WRONG_CURRENT_PASSWORD";
+                    delimiterValidation = ";";
+                }
+
+                if (!request.NewPassword.Equals(request.ConfirmPassword))
+                {
+                    message = $"{message}{delimiterValidation}NEW_CONFIRM_MISMATCH";
+                    delimiterValidation = ";";
+                }
+
+                if (!string.IsNullOrWhiteSpace(message))
+                {
+                    return Error();
+                }
+
+                txtSQL = "UPDATE store " +
+                    "SET store_password = @store_password " +
+                    "WHERE store_alias = @store_alias;";
+                parameters = new List<ParamDB>() {
+                    new ParamDB(){Name = "@store_password", Value = request.NewPassword},
+                    new ParamDB(){Name = "@store_alias", Value = request.StoreAlias},
+                };
+
+                int affectedRows = 0;
+                _connection.UpdateInsertRecord(txtSQL, parameters, ref chkSuccess, ref message, ref affectedRows);
+                if (!chkSuccess)
+                {
+                    return Error();
+                }
+
+                if (affectedRows < 1)
+                {
+                    message = Constants.ZeroRowsAffected;
+                    return Error();
+                }
+
+                message = "";
+                return Success();
+            }
+            catch (Exception ex)
+            {
+                message = ex.Message;
+                return Error();
+            }
+
+            IActionResult Success()
+            {
+                return Ok(new XauSResponse() { Status = Constants.BlSuccess, Message = message });
+            }
+
+            IActionResult Error()
+            {
+                return Ok(new XauSResponse() { Status = Constants.BlError, Message = message });
+            }
+        }
+
+        [HttpPost]
         [Route("addContact")]
         public IActionResult AddContact([FromBody] Contact contact)
         {
