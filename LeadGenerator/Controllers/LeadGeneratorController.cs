@@ -203,6 +203,22 @@ namespace LeadGenerator.Controllers
 
             try
             {
+                string validationDelimiter = "";
+                if (string.IsNullOrWhiteSpace(contact.ContactFullName))
+                {
+                    message = $"{message}{validationDelimiter}CONTACT_NAME_REQUIRED";
+                    validationDelimiter = ";";
+                }
+                if (string.IsNullOrWhiteSpace(contact.ContactTelNo))
+                {
+                    message = $"{message}{validationDelimiter}CONTACT_TEL_REQUIRED";
+                    validationDelimiter = ";";
+                }
+                if (!string.IsNullOrWhiteSpace(message))
+                {
+                    return Error();
+                }
+
                 string txtSQL = $"SELECT store_id " +
                     $"FROM store " +
                     $"WHERE store_alias = @store_alias;";
