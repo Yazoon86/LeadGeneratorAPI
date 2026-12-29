@@ -19,7 +19,35 @@ namespace GoldPrice.Controllers
         private readonly AppSettings _settings;
         private readonly HttpClient _httpClient;
         private readonly DBConnectionGoldPrice _connection;
-        private static readonly TimeZoneInfo NyZone = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
+
+        private static readonly TimeZoneInfo NyZone = GetNewYorkTimeZone();
+
+        private static TimeZoneInfo GetNewYorkTimeZone()
+        {
+            try
+            {
+                return TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
+            }
+            catch (TimeZoneNotFoundException)
+            {
+                try
+                {
+                    return TimeZoneInfo.FindSystemTimeZoneById("Eastern Standard Time");
+                }
+                catch (TimeZoneNotFoundException)
+                {
+                    // Fallback for minimal Linux containers missing tzdata (handles US EST/EDT automatically)
+                    var est = TimeSpan.FromHours(-5);
+                    var dstDelta = TimeSpan.FromHours(1);
+                    var startRule = TimeZoneInfo.TransitionTime.CreateFloatingDateRule(new DateTime(1, 1, 1, 2, 0, 0), 3, 2, DayOfWeek.Sunday);
+                    var endRule = TimeZoneInfo.TransitionTime.CreateFloatingDateRule(new DateTime(1, 1, 1, 2, 0, 0), 11, 1, DayOfWeek.Sunday);
+                    var rule = TimeZoneInfo.AdjustmentRule.CreateAdjustmentRule(DateTime.MinValue.Date, DateTime.MaxValue.Date, dstDelta, startRule, endRule);
+                    return TimeZoneInfo.CreateCustomTimeZone("America/New_York", est, "Eastern Time", "EST", "EDT", new[] { rule });
+                }
+            }
+        }
+
+        //private static readonly TimeZoneInfo NyZone = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
         private static DateOnly GetTradingSessionDate(DateTime utcTime)
         {
             DateTime utc = DateTime.SpecifyKind(utcTime, DateTimeKind.Utc);
