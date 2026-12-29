@@ -37,6 +37,12 @@
         public string InitialCatalog { get => initialCatalog; set => initialCatalog = value; }
         private string initialCatalog = "";
 
+        public string GoldAPIURI { get => goldAPIURI; set => goldAPIURI = value; }
+        private string goldAPIURI = "";
+
+        public string InitialCatalog2 { get => initialCatalog2; set => initialCatalog2 = value; }
+        private string initialCatalog2 = "";
+
         public string UserName { get => userName; set => userName = value; }
         private string userName = "";
 

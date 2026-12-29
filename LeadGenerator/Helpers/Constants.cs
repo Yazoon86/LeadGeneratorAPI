@@ -6,6 +6,9 @@
         public const string EURO_SYMBOL = "EUR";
         public const string GOLD_METAL_SYMBOL = "XAU";
         public const string GOLD_METAL_NAME = "gold";
+        public const string WrongTableCount = "WrongTableCount";
+        public const decimal SpotPriceShift = 0.50M;
+        public const long WeightUnitIdGram = 1;
 
         #region General
         public const bool BlError = false;

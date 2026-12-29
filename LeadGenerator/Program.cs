@@ -1,3 +1,4 @@
+using GoldPrice.DAL;
 using LeadGenerator.DAL;
 using LeadGenerator.Models.Generics;
 
@@ -32,6 +33,7 @@ builder.Services.Configure<AppSettings>(
 // OPTION: AddTransient
 // A new instance is created every single time it is requested.
 builder.Services.AddTransient<DBConnectionXauS>();
+builder.Services.AddTransient<DBConnectionGoldPrice>();
 
 var app = builder.Build();
 
