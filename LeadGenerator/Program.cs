@@ -35,6 +35,8 @@ builder.Services.Configure<AppSettings>(
 builder.Services.AddTransient<DBConnectionXauS>();
 builder.Services.AddTransient<DBConnectionGoldPrice>();
 
+builder.Services.AddHttpClient<GoldPrice.Controllers.GoldPriceController>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
