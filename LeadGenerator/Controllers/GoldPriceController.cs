@@ -10,6 +10,7 @@ using GoldPrice.Models.Metal;
 using GoldPrice.Models.Currencies;
 using LeadGenerator.Helpers;
 using GoldPrice.Models.Generic;
+using LeadGenerator.Models.Syndicate;
 
 namespace GoldPrice.Controllers
 {
@@ -606,6 +607,88 @@ namespace GoldPrice.Controllers
             {
                 message = ex.Message;
                 return new List<GoldKaratPrice>() { };
+            }
+        }
+
+        [HttpPost]
+        [Route("getSyndicatePrices")]
+        public IActionResult GetSyndicatePrices([FromBody] GoldPriceRequest request)
+        {
+            bool chkSuccess = false;
+            string message = "";
+            List<SyndicatePriceBrief>? syndicatePrices = null;
+
+            try
+            {
+                string txtSql = "SELECT syndicate_karat_name, " +
+                    "syndicate_price_bid, " +
+                    "syndicate_price_ask," +
+                    "syndicate_price_last_updated " +
+                    "FROM syndicate_karat INNER JOIN syndicate_price " +
+                    "ON syndicate_karat.syndicate_karat_id = syndicate_price.syndicate_price_syndicate_karat " +
+                    "WHERE syndicate_karat_active = @syndicate_karat_active " +
+                    "AND syndicate_price_last_updated = (SELECT MAX(syndicate_price_last_updated) FROM syndicate_price) " +
+                    "ORDER BY syndicate_karat_order ASC;";
+                DataSet ds = _connection.ReadData(txtSql, new List<ParamDB>() { new ParamDB() { Name = "@syndicate_karat_active", Value = true } },
+                    ref chkSuccess, ref message);
+                if (!chkSuccess)
+                {
+                    return Error();
+                }
+
+                if (ds.Tables.Count == 0)
+                {
+                    message = Constants.NoTables;
+                    return Error();
+                }
+
+                if (ds.Tables[0].Rows.Count == 0)
+                {
+                    message = Constants.NoRecords;
+                    return Error();
+                }
+
+                syndicatePrices = ds.Tables[0].Rows.Cast<DataRow>().Select(s => new SyndicatePriceBrief()
+                {
+                    SyndicateKaratName = Convert.ToString(s["syndicate_karat_name"]) ?? "",
+                    SyndicatePriceBid = Convert.ToDecimal(s["syndicate_price_bid"]).ToString("N3"),
+                    SyndicatePriceAsk = Convert.ToDecimal(s["syndicate_price_ask"]).ToString("N3"),
+                    SyndicatePriceLastUpdated = DateTime.SpecifyKind(Convert.ToDateTime(s["syndicate_price_last_updated"]), DateTimeKind.Utc).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)
+                }).ToList();
+
+                message = "";
+                return Success();
+            }
+            catch (Exception ex)
+            {
+                message = ex.Message;
+                return Error();
+            }
+
+            IActionResult Success()
+            {
+                return Ok(new GetSyndicatePricesResponse()
+                {
+                    Response = new GoldPriceResponse()
+                    {
+                        Status = Constants.BlSuccess,
+                        Message = message
+                    },
+                    SyndicatePrices = syndicatePrices ?? new List<SyndicatePriceBrief>()
+                });
+            }
+
+            IActionResult Error()
+            {
+                return Ok(new GetSyndicatePricesResponse()
+                {
+                    Response = new GoldPriceResponse()
+                    {
+                        Status = Constants.BlError,
+                        Message = message
+                    },
+                    SyndicatePrices = new List<SyndicatePriceBrief>()
+                });
             }
         }
     }
